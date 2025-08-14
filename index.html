@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo List</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="index.js"></script>
+    <!-- defer ensures JS runs after DOM load -->
+  </head>
+  <body>
+    <h1>Todo List</h1>
+
+    <form id="todoForm">
+      <div class="input-container">
+        <input type="text" id="todoInput" placeholder="Enter new todo" />
+        <button type="submit" class="add-todo-btn">Add Todo</button>
+      </div>
+    </form>
+
+    <section class="todo-list-container">
+      <!-- Dynamic todo elements will be appended here -->
+    </section>
+  </body>
+</html>
