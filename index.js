@@ -1,39 +1,71 @@
-document.addEventListener("DOMContentLoaded", () => {
-  const todoInput = document.getElementById("todoInput");
-  const todoListContainer = document.querySelector(".todo-list-container");
-  const todoForm = document.getElementById("todoForm");
+const formContainer = document.querySelector(".form-container");
+const inputText = document.querySelector("#input-text");
+const todoListSection = document.querySelector(".todo-list-section");
 
-  // Load todos from local storage or initialize empty array
-  let todoList = JSON.parse(localStorage.getItem("todoData")) || [];
+const getLocalTodoList = () => {
+  try {
+    const data = JSON.parse(localStorage.getItem("todo"));
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+};
 
-  // Function to render a todo item
-  const renderTodo = (todoText) => {
-    const div = document.createElement("div");
-    div.classList.add("todo-item");
-    div.innerHTML = `<li>${todoText}</li> <button class="delete-btn">Delete</button>`;
+let localTodolist = getLocalTodoList() || [];
 
-    // Delete button functionality
-    div.querySelector(".delete-btn").addEventListener("click", () => {
-      todoList = todoList.filter((item) => item !== todoText);
-      localStorage.setItem("todoData", JSON.stringify(todoList));
-      div.remove();
-    });
+const generateElement = (item) => {
+  const todoItem = document.createElement("ul");
+  todoItem.classList.add("todo-list-items");
 
-    todoListContainer.append(div);
-  };
+  const li = document.createElement("li");
+  li.textContent = item;
 
-  // Render all todos from local storage on page load
-  todoList.forEach((todo) => renderTodo(todo));
+  const button = document.createElement("button");
+  button.textContent = "Delete";
+  button.classList.add("delete-btn");
 
-  // Add todo event
-  todoForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const value = todoInput.value.trim();
-    if (value && !todoList.includes(value)) {
-      todoList.push(value);
-      localStorage.setItem("todoData", JSON.stringify(todoList));
-      renderTodo(value);
-      todoInput.value = "";
-    }
+  todoItem.append(li, button);
+  todoListSection.append(todoItem);
+};
+
+// Function to render a todo item
+const showTodo = () => {
+  localTodolist.forEach((item) => {
+    generateElement(item);
   });
+};
+
+window.onload = showTodo;
+
+formContainer.addEventListener("click", (e) => {
+  e.preventDefault();
+
+  // Add button functionality
+  if (e.target.classList.contains("add-todo-btn")) {
+    const todoInput = inputText.value.trim();
+
+    if (inputText.value.trim(todoInput) === "") return;
+
+    if (!localTodolist.includes(todoInput)) {
+      localTodolist.push(todoInput);
+      generateElement(todoInput);
+    }
+
+    localStorage.setItem("todo", JSON.stringify(localTodolist));
+    inputText.value = "";
+  }
+
+  // Delete button functionality
+  else if (e.target.classList.contains("delete-btn")) {
+    let removeText = e.target.previousElementSibling.textContent.toLowerCase();
+
+    localTodolist = localTodolist.filter(
+      (item) => item.toLowerCase() !== removeText,
+    );
+
+    localStorage.setItem("todo", JSON.stringify(localTodolist));
+
+    let removeNode = e.target.parentElement;
+    removeNode.remove();
+  }
 });
